@@ -25,7 +25,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QSettings>
-#include <QSound>
+#include "QSound"
 #include <QTimer>
 
 #include <cstdlib>

@@ -1,0 +1,10 @@
+// OS/2: no Qt multimedia headers to build with, so this port has no sound.
+#pragma once
+#include <QString>
+class QSound {
+public:
+    explicit QSound(const QString &) {}
+    static bool isAvailable() { return false; }
+    static void play(const QString &) {}
+    void play() {}
+};
