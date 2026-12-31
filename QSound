@@ -1,10 +1,37 @@
-// OS/2: no Qt multimedia headers to build with, so this port has no sound.
+// The QSound class Qt 6 removed, on top of QSoundEffect (OS/2 port).
 #pragma once
+#include <QCoreApplication>
+#include <QFileInfo>
+#include <QHash>
+#include <QSoundEffect>
 #include <QString>
+#include <QUrl>
+
 class QSound {
 public:
-    explicit QSound(const QString &) {}
-    static bool isAvailable() { return false; }
-    static void play(const QString &) {}
-    void play() {}
+    explicit QSound(const QString &file) : effect(load(file)) {}
+    static bool isAvailable() { return true; }
+    static void play(const QString &file) { load(file)->play(); }
+    void play() { effect->play(); }
+
+private:
+    // one effect per file, loaded once and kept while the program runs
+    static QSoundEffect *load(const QString &file)
+    {
+        static QHash<QString, QSoundEffect *> loaded;
+        QSoundEffect *&e = loaded[file];
+        if (!e) {
+            e = new QSoundEffect(qApp);
+            if (file.startsWith(QLatin1String(":/"))) {
+                e->setSource(QUrl(QLatin1String("qrc") + file));
+            } else {
+                QString path = file;
+                if (!QFileInfo::exists(path))
+                    path = QCoreApplication::applicationDirPath() + QLatin1Char('/') + file;
+                e->setSource(QUrl::fromLocalFile(QFileInfo(path).absoluteFilePath()));
+            }
+        }
+        return e;
+    }
+    QSoundEffect *effect;
 };
